@@ -1,67 +1,57 @@
-//service
 import 'package:flutter/material.dart';
-import"../services/api_service.dart";
+import "../services/api_service.dart";
 import "../services/auth_service.dart";
 
 class OrdersService extends ChangeNotifier {
-
   final ApiService apiService = ApiService();
   final AuthService authService = AuthService();
 
   List<OrdersModel> orders = [];
-
   bool isLoading = false;
 
-  Future<void> fetchOrders( int userId, String? token) async {
-
+  Future<void> fetchOrders(int userId, String? token) async {
     isLoading = true;
     notifyListeners();
 
-    try{
-      final response = await apiService.get("/fetchOrdersPerUser/$userId", token:token);
+    try {
+      final response = await apiService.get("/fetchOrdersByUser/$userId", token: token);
 
       orders = (response as List)
           .map((order) => OrdersModel.fromJson(order))
           .toList();
-
-    }catch(e){
+    } catch (e) {
       print("Error fetching orders: $e");
-
-    }finally{
+    } finally {
       isLoading = false;
       notifyListeners();
     }
   }
 
-
-  //New order
+  // New order
   Future<bool> addOrder(Map<String, dynamic> data, String? token) async {
-
     isLoading = true;
     notifyListeners();
 
-    try{
+    try {
       await apiService.post("/saveNewOrder", data, token: token);
       return true;
-
-    }catch(e) {
+    } catch (e) {
       print("Error creating new order: $e");
       return false;
-
-    }finally{
+    } finally {
       isLoading = false;
       notifyListeners();
     }
   }
 }
 
-//Model
-class OrdersModel{
+// Model
+class OrdersModel {
   final int id;
   final int productId;
   final String productName;
   final int quantity;
-  final int orderStatus;
+  final String orderStatus;
   final double price;
   final String image;
   final DateTime createdAt;
@@ -73,21 +63,40 @@ class OrdersModel{
     required this.productName,
     required this.price,
     required this.image,
-    this.orderStatus = 1,
+    this.orderStatus = "",
     required this.createdAt,
-
   });
 
-  factory OrdersModel.fromJson(Map<String, dynamic> json){
+  factory OrdersModel.fromJson(Map<String, dynamic> json) {
+    final product = json["product"];
+    String rawImage = product != null ? (product["image"] ?? "") : "";
+    
+    // Clean path to extract filename (e.g. "tomato.jpg")
+    String fileName = rawImage.split('/').last;
+
+    // Build backend storage URL
+    String imageUrl = fileName.isNotEmpty
+        ? "http://127.0.0.1:8000/api/image/products/$fileName"
+        : "";
+
+    DateTime parsedDate;
+    try {
+      parsedDate = json['created_at'] != null 
+          ? DateTime.parse(json['created_at'].toString()) 
+          : DateTime.now();
+    } catch (_) {
+      parsedDate = DateTime.now();
+    }
+
     return OrdersModel(
-      productId: json['product_id'] ??"",
-      quantity: json['quantity'] ??"",
-      orderStatus: json['order_status'] ??"",
-      id: json["id"],
-      productName: json["product"]["name"] ??"",
-      price: (json["product"]["price"] as num).toDouble(),
-      image: json["product"]["image"] ??"",
-      createdAt: DateTime.parse(json['created_at'] ??""),
+      productId: json['product_id'] ?? 0,
+      quantity: json['quantity'] ?? 0,
+      orderStatus: json['order_status'] == 0 ? 'Fulfilled' : 'Being Processed',
+      id: json["id"] ?? 0,
+      productName: product != null ? (product["name"] ?? "") : "",
+      price: product != null ? (product["price"] as num).toDouble() : 0.0,
+      image: imageUrl,
+      createdAt: parsedDate,
     );
   }
 }

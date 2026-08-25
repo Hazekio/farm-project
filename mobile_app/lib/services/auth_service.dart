@@ -28,6 +28,7 @@ class AuthService extends ChangeNotifier{
       return true;
 
     } catch (e) {
+      print("REGISTRATION ERROR: $e");
       return false;
     }finally {
       _isLoading = false;

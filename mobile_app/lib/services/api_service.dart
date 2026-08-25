@@ -34,26 +34,27 @@ class ApiService {
   }
 
   Future<dynamic> post(
-      String endpoint,
-      Map<String, dynamic> body,
-      {String? token}
-      ) async {
-    final response = await http.post(
-      Uri.parse("${ApiConstants.baseUrl}$endpoint"),
-      headers: {
-        "Accept": "application/json",
-        "Content-Type": "application/json",
-        if (token != null) "Authorization": "Bearer $token",
-      },
-      body: jsonEncode(body),
-    );
+    String endpoint,
+    Map<String, dynamic> body,
+    {String? token}
+    ) async {
+  final response = await http.post(
+    Uri.parse("${ApiConstants.baseUrl}$endpoint"),
+    headers: {
+      "Accept": "application/json",
+      "Content-Type": "application/json",
+      if (token != null) "Authorization": "Bearer $token",
+    },
+    body: jsonEncode(body),
+  );
 
-    if (response.statusCode == 200 || response.statusCode == 201) {
-      return jsonDecode(response.body);
-
-    } else {
-      throw Exception("Request failed");
-    }
+  if (response.statusCode == 200 || response.statusCode == 201) {
+    return jsonDecode(response.body);
+  } else {
+    // Prints the exact Laravel field errors (e.g., {"errors":{"first_name":["The first name field is required."]}})
+    print("LARAVEL ERROR (${response.statusCode}): ${response.body}");
+    throw Exception("Request failed with status: ${response.statusCode}");
   }
+}
 
 }

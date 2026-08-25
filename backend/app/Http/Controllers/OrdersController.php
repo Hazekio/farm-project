@@ -14,9 +14,13 @@ class OrdersController extends Controller
     }
 
     public function getOrdersByUser($id){
+    try {
         $orders = Orders::with('product')->where('user_id', $id)->get();
         return response()->json($orders);
+    } catch (\Exception $e) {
+        return response()->json(['error' => $e->getMessage()], 500);
     }
+}
 
     /*
      * Store a newly created resource in storage.

@@ -6,74 +6,66 @@ import '../pages/cart.dart';
 import '../pages/profile.dart';
 import '../services/cart_service.dart';
 
-class MainScreen extends StatefulWidget{
+class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
   @override
-  State <MainScreen> createState() => _MainScreenState();
-
+  State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen>{
-  final pages = const[
+class _MainScreenState extends State<MainScreen> {
+  final pages = const [
     HomePage(),
     ProductsPage(),
     CartPage(),
-    ProfilePage()
+    ProfilePage(),
   ];
   int currentIndex = 0;
 
   @override
-  Widget build(BuildContext context){
-    // final cartService = context.watch<CartService>();
+  Widget build(BuildContext context) {
+    final cartService = context.watch<CartService>();
 
     return Scaffold(
       body: pages[currentIndex],
-
       bottomNavigationBar: NavigationBar(
         selectedIndex: currentIndex,
-      
-      onDestinationSelected: (index){
-        setState(() {
-          currentIndex = index;
-        });
-      },
-      destinations: [
-
-        NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home),
-          label:"Home",
-        ),
-
-        NavigationDestination(
-          icon: Icon(Icons.menu_book_outlined),
-          selectedIcon: Icon(Icons.menu_book),
-          label:"Products",
-        ),
-
-        NavigationDestination(
-          icon: Badge(
-            isLabelVisible: false,
-            label: Text('Cart'),
-            child: Icon(Icons.shopping_cart_outlined),
+        onDestinationSelected: (index) {
+          setState(() {
+            currentIndex = index;
+          });
+        },
+        destinations: [
+          const NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: "Home",
           ),
-          selectedIcon: Badge(
-            isLabelVisible: false,
-            label: Text('Cart'),
-            child: Icon(Icons.shopping_cart),
+          const NavigationDestination(
+            icon: Icon(Icons.menu_book_outlined),
+            selectedIcon: Icon(Icons.menu_book),
+            label: "Products",
           ),
-            label:"Cart",
+          NavigationDestination(
+            icon: Badge(
+              isLabelVisible: cartService.itemCount > 0,
+              label: Text('${cartService.itemCount}'),
+              child: const Icon(Icons.shopping_cart_outlined),
+            ),
+            selectedIcon: Badge(
+              isLabelVisible: cartService.itemCount > 0,
+              label: Text('${cartService.itemCount}'),
+              child: const Icon(Icons.shopping_cart),
+            ),
+            label: "Cart",
           ),
-
-        NavigationDestination(
-          icon: Icon(Icons.person_outlined),
-          selectedIcon: Icon(Icons.person),
-          label:"Profile",
-        ),
-      ],
+          const NavigationDestination(
+            icon: Icon(Icons.person_outlined),
+            selectedIcon: Icon(Icons.person),
+            label: "Profile",
+          ),
+        ],
       ),
     );
   }
- 
 }

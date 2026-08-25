@@ -13,10 +13,25 @@ Route::post('login', [AuthController::class, 'login']);
 Route::get('fetchAllProducts', [ProductsController::class, 'index']);
 Route::get('fetchAllCategories', [CategoriesController::class,'index']);
 
-//Private Routes
+
+Route::get('/image/{path}', function ($path) {
+    $filePath = storage_path('app/public/' . $path);
+
+    if (!file_exists($filePath)) {
+        abort(404);
+    }
+
+    return response()->file($filePath);
+})->where('path', '.*');
+
+// Private Routes
 Route::middleware('auth:sanctum')->group(function () {
   Route::get('fetchAllOrders', [OrdersController::class, 'index']);
+  Route::post('logout', [AuthController::class, 'logout']);
   Route::get('fetchOrdersByUser/{id}', [OrdersController::class, 'getOrdersByUser']);
   Route::post('saveNewOrder', [OrdersController::class, 'store']);
-  Route::post('logout', [AuthController::class, 'logout']);
+
+  Route::post('addProduct', [ProductsController::class, 'store']);
+  Route::post('updateProduct/{id}', [ProductsController::class, 'update']);
+  Route::post('deleteProduct/{id}', [ProductsController::class, 'deleteProduct']);
 });
