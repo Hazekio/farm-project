@@ -23,9 +23,9 @@ const rules = {
         password: password.value,
     }
     checkCredentials(data)
-    router.push('/').then(()=>{
-        router.go(0)
-    });
+    // router.push('/').then(()=>{
+    //     router.go(0)
+    // });
   }
 
 </script>

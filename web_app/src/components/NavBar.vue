@@ -10,9 +10,9 @@ const isAdmin = localStorage.getItem('isAdmin')
 const user = JSON.parse(localStorage.getItem('user'))
 let role = 0
 let letter = ''
-if (user?.firstname) {
+if (user) {
     letter = user.firstname[0]
-    role = user.role
+    role = user.role_id
 }
 
 function logOut(){

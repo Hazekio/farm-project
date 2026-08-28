@@ -50,13 +50,18 @@ class _OrdersPageState extends State<OrdersPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F9FA),
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        title: const Text(
-          'Your Orders 📦',
-          style: TextStyle(color: Color(0xFF1E1E24), fontWeight: FontWeight.bold),
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back, color: Color(0xFF1E1E24)),
+            onPressed: () => Navigator.pop(context),
+          ),
+          title: const Text(
+            'Your Orders 📦',
+            style: TextStyle(color: Color(0xFF1E1E24), fontWeight: FontWeight.bold),
+          ),
+          centerTitle: true,
         ),
-      ),
       body: ordersService.isLoading
           ? const Center(child: CircularProgressIndicator(color: Color(0xFF5B5F97)))
           : ordersService.orders.isEmpty
@@ -167,9 +172,11 @@ class _OrdersPageState extends State<OrdersPage> {
                                         color: const Color(0xFFF0F1FB),
                                         borderRadius: BorderRadius.circular(12),
                                       ),
-                                      child: const Text(
-                                        'Pending',
-                                        style: TextStyle(
+                                      child: Text(
+                                        (order.orderStatus == '0' || order.orderStatus == 'completed')
+                                            ? 'Completed'
+                                            : 'Pending',
+                                        style: const TextStyle(
                                           color: Color(0xFF5B5F97),
                                           fontWeight: FontWeight.bold,
                                           fontSize: 12,

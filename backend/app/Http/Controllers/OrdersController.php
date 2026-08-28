@@ -9,7 +9,7 @@ class OrdersController extends Controller
 {
     public function index()
     {
-        $orders = Orders::all();
+        $orders = Orders::with('product', 'user')->get();
         return response()->json($orders);
     }
 
@@ -45,6 +45,27 @@ class OrdersController extends Controller
             return response()->json([
                 'Error' => "Order creation Failed:",
                 $exception
+            ], 500);
+        }
+    }
+
+    public function fulfilOrder($id){
+        $order = Orders::with('product', 'user')->find($id);
+        if (! $order) {
+            return response()->json(["error" => "Order not found"], 404);
+        }
+
+        $order->order_status = 0;
+
+        try {
+            $order->save();
+            return response()->json([
+                'message' => 'Order updated successfully!',
+            ], 200);
+        } catch (\Exception $exception) {
+            return response()->json([
+                "error" => "Order update failed",
+                "details" => $exception->getMessage(),
             ], 500);
         }
     }

@@ -30,6 +30,7 @@ Route::middleware('auth:sanctum')->group(function () {
   Route::post('logout', [AuthController::class, 'logout']);
   Route::get('fetchOrdersByUser/{id}', [OrdersController::class, 'getOrdersByUser']);
   Route::post('saveNewOrder', [OrdersController::class, 'store']);
+  Route::post('completeOrder/{id}', [OrdersController::class, 'fulfilOrder']);
 
   Route::post('addProduct', [ProductsController::class, 'store']);
   Route::post('updateProduct/{id}', [ProductsController::class, 'update']);

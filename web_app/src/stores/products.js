@@ -4,23 +4,88 @@ import api from '../services/api';
 
 export const useProductsStore = defineStore('products',  {
    state: () => {
-        
-    const products = ref([])
+        const products = ref([])
+        const categories = ref([])
         const selectedProduct = ref(null)
+        const error = ref([])
+        const loading = ref([])
 
         async function fetchProducts() {
             const response = await api.get('fetchAllProducts')
             products.value = response.data
 
         }
+        async function fetchCategories() {
+            const response = await api.get('fetchAllCategories')
+            categories.value = response.data
+        }
+
+        async function addProduct(data, token) {
+             try {
+                await api.post('addProduct', data,
+                { 
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'multipart/form-data' 
+                    } 
+                    
+                })
+                .then(function (response) {
+                    error.value = ''
+                    loading.value = false
+                })
+            } catch (err) {
+                error.value = err.response?.data?.message || 'Creating product failed'
+                throw err
+            }
+        }
+
+        async function updateProduct(id, data, token) {
+             try {
+                await api.post('updateProduct/'+id, data,
+                { 
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'multipart/form-data' 
+                    } 
+                    
+                })
+                .then(function (response) {
+                    error.value = ''
+                    loading.value = false
+                })
+            } catch (err) {
+                error.value = err.response?.data?.message || 'Updating product failed'
+                throw err
+            }
+        }
+
+        async function deleteProduct(id, token) {
+             try {
+                await api.post('deleteProduct/'+id,
+                { 
+                    headers: { 
+                        'Authorization': `Bearer ${token}`,
+                    } 
+                    
+                })
+                .then(function (response) {
+                    error.value = ''
+                    loading.value = false
+                })
+            } catch (err) {
+                error.value = err.response?.data?.message || 'Creating product failed'
+                throw err
+            }
+        }
 
         return{
-            products, selectedProduct, fetchProducts
+            products, categories, selectedProduct, fetchProducts, fetchCategories, addProduct, updateProduct, deleteProduct
         }
    },
    actions:{
        updateSelectedProduct (payload){
-        this.selectedProduct = payload
+          this.selectedProduct = payload
        },
    },
    persist: true,
